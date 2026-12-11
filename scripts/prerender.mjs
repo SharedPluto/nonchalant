@@ -269,20 +269,10 @@ if (products.length === 0) throw new Error('The live catalogue is empty; refusin
 
 const liveHandles = new Set(products.map(product => product.handle));
 const latestProductUpdate = products.reduce((latest, product) => product.updatedAt > latest ? product.updatedAt : latest, CONTENT_DATE);
-const blogParserSource = fs.readFileSync(path.join(ROOT, 'src/lib/blog/markdown.ts'), 'utf8');
-const blogParserModule = ts.transpileModule(blogParserSource, {
-  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-}).outputText;
-const { parseArticle } = await import(`data:text/javascript;base64,${Buffer.from(blogParserModule).toString('base64')}`);
-const blogDirectory = path.join(ROOT, 'src/content/blog');
-const articles = fs.readdirSync(blogDirectory)
-  .filter(file => file.endsWith('.md'))
-  .map(file => parseArticle(
-    fs.readFileSync(path.join(blogDirectory, file), 'utf8'),
-    file.replace(/\.md$/, '').replace(/^_/, ''),
-  ))
-  .filter(article => article?.published)
+const articles = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/generated/blog-articles.json'), 'utf8'))
+  .filter(article => article.published)
   .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+const blogSyncMeta = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/generated/blog-sync-meta.json'), 'utf8'));
 for (const article of articles) {
   const missingHandles = article.relatedProducts.filter(handle => !liveHandles.has(handle));
   if (missingHandles.length) throw new Error(`${article.slug}: missing related products: ${missingHandles.join(', ')}`);
@@ -451,6 +441,9 @@ for (const article of articles) {
   const relatedProducts = article.relatedProducts
     .map(handle => products.find(product => product.handle === handle))
     .filter(Boolean);
+  const shopTheStory = relatedProducts.length
+    ? `<section><h2>Shop the story</h2><div class="nc-seo-grid">${relatedProducts.map(product => productCard(product, 99)).join('')}</div></section>`
+    : '';
   renderPage({
     route,
     title: article.seoTitle,
@@ -466,7 +459,7 @@ for (const article of articles) {
     }, breadcrumbSchema([
       { name: 'Home', path: '/' }, { name: 'Journal', path: '/blog' }, { name: article.title, path: route },
     ])],
-    body: `<main class="nc-seo-main"><article class="nc-seo-article"><p><a href="/blog">Back to Journal</a></p><figure><img src="${escapeHtml(shopifyImage(article.heroImage, 1200))}" srcset="${escapeHtml(shopifySrcSet(article.heroImage, [768, 1200, 1600, 2000]))}" sizes="(max-width: 1200px) calc(100vw - 48px), 1104px" alt="${escapeHtml(article.heroAlt)}" width="1600" height="1067" loading="eager" fetchpriority="high" style="width:100%;height:auto;aspect-ratio:3/2;object-fit:cover"><figcaption>${escapeHtml(article.heroCaption)}</figcaption></figure><h1>${escapeHtml(article.title)}</h1><p>${escapeHtml(article.standfirst)}</p><p>${escapeHtml(article.author)} · ${escapeHtml(article.date.slice(0, 10))} · ${escapeHtml(article.readTime)}</p><div class="prose-blog" style="max-width:680px;margin:0 auto">${article.contentHtml}</div><section><h2>Shop the story</h2><div class="nc-seo-grid">${relatedProducts.map(product => productCard(product, 99)).join('')}</div></section></article></main>`,
+    body: `<main class="nc-seo-main"><article class="nc-seo-article"><p><a href="/blog">Back to Journal</a></p><figure><img src="${escapeHtml(shopifyImage(article.heroImage, 1200))}" srcset="${escapeHtml(shopifySrcSet(article.heroImage, [768, 1200, 1600, 2000]))}" sizes="(max-width: 1200px) calc(100vw - 48px), 1104px" alt="${escapeHtml(article.heroAlt)}" width="1600" height="1067" loading="eager" fetchpriority="high" style="width:100%;height:auto;aspect-ratio:3/2;object-fit:cover"><figcaption>${escapeHtml(article.heroCaption)}</figcaption></figure><h1>${escapeHtml(article.title)}</h1><p>${escapeHtml(article.standfirst)}</p><p>${escapeHtml(article.author)} · ${escapeHtml(article.date.slice(0, 10))} · ${escapeHtml(article.readTime)}</p><div class="prose-blog" style="max-width:680px;margin:0 auto">${article.contentHtml}</div>${shopTheStory}</article></main>`,
   });
 }
 
@@ -495,6 +488,8 @@ fs.writeFileSync(path.join(DIST, 'seo-manifest.json'), `${JSON.stringify({
   productionDomain: SITE_URL,
   productCount: products.length,
   articleCount: articles.length,
+  articleSource: blogSyncMeta.source,
+  articleSlugs: articles.map(article => article.slug),
   renderedRouteCount: renderedRoutes.length + 1,
   sitemapUrlCount: sitemapEntries.length,
   verifiedLegacyRedirects: verifiedRedirects,

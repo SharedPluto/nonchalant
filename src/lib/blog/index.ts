@@ -1,19 +1,7 @@
-import { parseArticle, type BlogArticle } from './markdown';
+import generatedArticles from '../../generated/blog-articles.json';
+import type { BlogArticle } from './markdown';
 
-const sourceFiles = import.meta.glob('../../content/blog/*.md', {
-  eager: true,
-  query: '?raw',
-  import: 'default',
-}) as Record<string, string>;
-
-const allArticles = Object.entries(sourceFiles)
-  .map(([file, source]) => {
-    const fallbackSlug = file.split('/').pop()?.replace(/\.md$/, '').replace(/^_/, '') || '';
-    return parseArticle(source, fallbackSlug);
-  })
-  .filter((article): article is BlogArticle => Boolean(article));
-
-export const articles = allArticles
+export const articles = (generatedArticles as BlogArticle[])
   .filter(article => article.published)
   .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 

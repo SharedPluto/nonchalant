@@ -107,6 +107,8 @@ function inspectHtml(route, status, html) {
 }
 
 const manifest = JSON.parse(fs.readFileSync(path.join(DIST, 'seo-manifest.json'), 'utf8'));
+const blogSyncMeta = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src/generated/blog-sync-meta.json'), 'utf8'));
+const generatedArticles = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src/generated/blog-articles.json'), 'utf8'));
 const sitemap = fs.readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8');
 const robots = fs.readFileSync(path.join(DIST, 'robots.txt'), 'utf8');
 const entries = [...sitemap.matchAll(/<url><loc>(.*?)<\/loc><lastmod>(.*?)<\/lastmod><\/url>/g)]
@@ -115,7 +117,11 @@ const entries = [...sitemap.matchAll(/<url><loc>(.*?)<\/loc><lastmod>(.*?)<\/las
 assert(manifest.productCount === 86 || manifest.productCount > 0, 'Manifest product count is invalid');
 assert(entries.length === manifest.sitemapUrlCount, 'Sitemap count does not match manifest');
 assert(entries.filter(entry => entry.route.startsWith('/product/')).length === manifest.productCount, 'Sitemap product count does not match live catalogue count');
-assert(entries.filter(entry => entry.route.startsWith('/blog/')).length === manifest.articleCount, 'Sitemap article count does not match published Markdown articles');
+assert(entries.filter(entry => entry.route.startsWith('/blog/')).length === manifest.articleCount, 'Sitemap article count does not match the generated article dataset');
+assert(manifest.articleSource === blogSyncMeta.source, 'Manifest article source does not match sync metadata');
+assert(manifest.articleCount === blogSyncMeta.articleCount && manifest.articleCount === generatedArticles.length, 'Article counts differ between sync metadata, generated data, and manifest');
+assert(JSON.stringify(manifest.articleSlugs) === JSON.stringify(blogSyncMeta.slugs), 'Article slugs differ between sync metadata and manifest');
+assert(generatedArticles.every(article => entries.some(entry => entry.route === `/blog/${article.slug}`)), 'A generated article is missing from the sitemap');
 assert(!entries.some(entry => entry.route === '/blog/jordan-1-sizing-guide'), 'Unfinished Jordan guide must not be in the sitemap');
 assert(!sitemap.includes('nonchalant.co'), 'Sitemap contains obsolete domain');
 assert(!/<loc>[^<]*\?/.test(sitemap), 'Sitemap contains query-filter URLs');
@@ -130,6 +136,12 @@ for (const entry of entries) {
   // Sitemap paths are generated from live handles, not user input.
   const result = await getRoute(entry.route);
   inspectHtml(entry.route, result.status, result.html);
+  if (entry.route.startsWith('/blog/')) {
+    const article = generatedArticles.find(candidate => `/blog/${candidate.slug}` === entry.route);
+    if (article?.relatedProducts.length === 0) {
+      assert(!result.html.includes('<h2>Shop the story</h2>'), `${entry.route}: empty Shop the story section found`);
+    }
+  }
   checkedRoutes.add(entry.route);
 }
 
@@ -148,6 +160,8 @@ assert((shop.html.match(/class="nc-seo-card"/g) || []).length === manifest.produ
 console.log(JSON.stringify({
   baseUrl: BASE_URL || 'filesystem',
   liveProductCount: manifest.productCount,
+  articleSource: manifest.articleSource,
+  articleCount: manifest.articleCount,
   sitemapUrlCount: entries.length,
   routesChecked: checkedRoutes.size,
   internalLinksCrawled: internalLinks.size,

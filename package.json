@@ -4,8 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/prerender.mjs",
+    "dev": "npm run sync:blog && vite",
+    "build": "npm run sync:blog && tsc -b && vite build && node scripts/prerender.mjs",
+    "sync:blog": "node scripts/sync-blog.mjs",
+    "test:blog": "node scripts/test-blog-sync.mjs && node scripts/test-blog-webhook.mjs",
     "test:seo": "node scripts/verify-seo.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
