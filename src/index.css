@@ -372,6 +372,7 @@
   color: var(--nc-purple);
   text-decoration: none;
   text-underline-offset: 3px;
+  overflow-wrap: anywhere;
 }
 
 .prose-blog a:hover {
