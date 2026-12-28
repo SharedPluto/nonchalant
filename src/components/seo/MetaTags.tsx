@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { BUSINESS_CONTACT } from '@/data/contact';
 import {
   absoluteUrl,
   cleanDescription,
@@ -61,9 +62,16 @@ export default function MetaTags({
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer support',
-      email: 'support@nonchalantstore.com',
-      telephone: '+65 94898482',
+      email: BUSINESS_CONTACT.email,
+      telephone: BUSINESS_CONTACT.phoneDisplay,
       areaServed: 'SG',
+    },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: BUSINESS_CONTACT.streetAddress,
+      addressLocality: BUSINESS_CONTACT.addressLocality,
+      postalCode: BUSINESS_CONTACT.postalCode,
+      addressCountry: BUSINESS_CONTACT.addressCountry,
     },
   };
 

@@ -10,6 +10,14 @@ const checkedRoutes = new Set();
 const internalLinks = new Set(['/']);
 const titleOwners = new Map();
 const descriptionOwners = new Map();
+const CONTACT = {
+  address: '1003 Bukit Merah Central #09-07, Singapore 159836',
+  streetAddress: '1003 Bukit Merah Central #09-07',
+  postalCode: '159836',
+  email: 'support@nonchalantstore.com',
+  phone: '+65 9489 8482',
+  phoneHref: 'tel:+6594898482',
+};
 
 function assert(condition, message) {
   if (!condition) failures.push(message);
@@ -66,6 +74,17 @@ function inspectHtml(route, status, html) {
   const schemas = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(match => JSON.parse(match[1]));
   assert(schemas.some(schema => schema['@type'] === 'Organization'), `${route}: Organization schema missing`);
+  const organization = schemas.find(schema => schema['@type'] === 'Organization');
+  assert(html.includes(CONTACT.address), `${route}: business address missing from initial HTML`);
+  assert(html.includes(CONTACT.email), `${route}: business email missing from initial HTML`);
+  assert(html.includes(CONTACT.phone), `${route}: business phone missing from initial HTML`);
+  assert(html.includes(`mailto:${CONTACT.email}`), `${route}: email link missing`);
+  assert(html.includes(CONTACT.phoneHref), `${route}: telephone link missing`);
+  assert(organization?.contactPoint?.email === CONTACT.email, `${route}: Organization email mismatch`);
+  assert(organization?.contactPoint?.telephone === CONTACT.phone, `${route}: Organization phone mismatch`);
+  assert(organization?.address?.streetAddress === CONTACT.streetAddress, `${route}: Organization street address mismatch`);
+  assert(organization?.address?.postalCode === CONTACT.postalCode, `${route}: Organization postal code mismatch`);
+  assert(!/\bUSD\b/.test(html), `${route}: USD reference remains`);
   if (route.startsWith('/product/')) {
     const product = schemas.find(schema => schema['@type'] === 'Product');
     assert(Boolean(product), `${route}: Product schema missing`);

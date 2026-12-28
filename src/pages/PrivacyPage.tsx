@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import MetaTags from '@/components/seo/MetaTags';
+import ContactDetails from '@/components/ContactDetails';
 
 export default function PrivacyPage() {
   return (
@@ -120,12 +121,8 @@ export default function PrivacyPage() {
 
             <section>
               <h2 className="font-display text-lg uppercase tracking-[0.02em] mb-3">Contact</h2>
-              <p className="text-[var(--nc-grey)]">
-                For privacy-related questions or data requests, contact us at{' '}
-                <a href="mailto:support@nonchalantstore.com" className="text-[var(--nc-purple)] hover:underline">
-                  support@nonchalantstore.com
-                </a>
-              </p>
+              <p className="text-[var(--nc-grey)] mb-4">For privacy-related questions or data requests, contact us using the details below.</p>
+              <ContactDetails />
             </section>
           </div>
         </div>

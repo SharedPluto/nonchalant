@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Truck } from 'lucide-react';
 import MetaTags from '@/components/seo/MetaTags';
+import ContactDetails from '@/components/ContactDetails';
 
 export default function ShippingPage() {
   return (
@@ -36,6 +37,11 @@ export default function ShippingPage() {
                 Free shipping on orders above $150.
               </p>
             </div>
+          </section>
+
+          <section className="mt-16">
+            <h2 className="font-display text-xl uppercase tracking-[0.02em] mb-4">Contact</h2>
+            <ContactDetails />
           </section>
         </div>
       </main>

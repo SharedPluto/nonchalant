@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { RotateCcw, CheckCircle, XCircle, Clock, Package } from 'lucide-react';
 import MetaTags from '@/components/seo/MetaTags';
+import ContactDetails from '@/components/ContactDetails';
 
 export default function ReturnsPage() {
   return (
@@ -83,6 +84,11 @@ export default function ReturnsPage() {
               Contact us if you need help securing a replacement — we will do our best to hold 
               stock for you while your return is in transit.
             </p>
+          </section>
+
+          <section className="mt-16">
+            <h2 className="font-display text-xl uppercase tracking-[0.02em] mb-4">Contact</h2>
+            <ContactDetails />
           </section>
         </div>
       </main>

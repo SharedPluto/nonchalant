@@ -9,6 +9,12 @@ const SITE_NAME = 'NonChalant';
 const CONTENT_DATE = '2026-11-21T00:00:00.000Z';
 const DEFAULT_IMAGE = `${SITE_URL}/assets/logo-wide.png`;
 
+const contactSource = fs.readFileSync(path.join(ROOT, 'src/data/contact.ts'), 'utf8');
+const contactModule = ts.transpileModule(contactSource, {
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+}).outputText;
+const { BUSINESS_CONTACT } = await import(`data:text/javascript;base64,${Buffer.from(contactModule).toString('base64')}`);
+
 if (!fs.existsSync(path.join(DIST, 'index.html'))) {
   throw new Error('dist/index.html is missing. Run Vite before pre-rendering.');
 }
@@ -141,9 +147,16 @@ function organizationSchema() {
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer support',
-      email: 'support@nonchalantstore.com',
-      telephone: '+65 94898482',
+      email: BUSINESS_CONTACT.email,
+      telephone: BUSINESS_CONTACT.phoneDisplay,
       areaServed: 'SG',
+    },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: BUSINESS_CONTACT.streetAddress,
+      addressLocality: BUSINESS_CONTACT.addressLocality,
+      postalCode: BUSINESS_CONTACT.postalCode,
+      addressCountry: BUSINESS_CONTACT.addressCountry,
     },
   };
 }
@@ -202,8 +215,12 @@ function productCard(product, index = 0) {
   return `<article class="nc-seo-card"><a href="/product/${encodeURIComponent(product.handle)}"><img src="${escapeHtml(shopifyImage(image, 400))}" srcset="${escapeHtml(shopifySrcSet(image, CARD_IMAGE_WIDTHS))}" sizes="${CARD_IMAGE_SIZES}" alt="${escapeHtml(product.featuredImage?.altText || product.title)}" width="600" height="750" loading="${index < 6 ? 'eager' : 'lazy'}" fetchpriority="${index < 2 ? 'high' : 'auto'}" decoding="async"><h2>${escapeHtml(product.title)}</h2></a><p>${escapeHtml(product.vendor)} · ${escapeHtml(category.name)}</p><p>${escapeHtml(money(product))}</p></article>`;
 }
 
+function contactDetailsHtml() {
+  return `<address style="font-style:normal"><strong>${escapeHtml(BUSINESS_CONTACT.name)}</strong><br>${escapeHtml(BUSINESS_CONTACT.displayAddress)}<br><a href="mailto:${escapeHtml(BUSINESS_CONTACT.email)}">${escapeHtml(BUSINESS_CONTACT.email)}</a><br><a href="${escapeHtml(BUSINESS_CONTACT.phoneHref)}">${escapeHtml(BUSINESS_CONTACT.phoneDisplay)}</a></address>`;
+}
+
 function layout(body) {
-  return `${nav()}${body}<footer class="nc-seo-footer"><p>Singapore delivery: SGD 5 flat rate; free for orders above SGD 150.</p><p>© ${new Date().getFullYear()} NonChalant. All rights reserved.</p></footer>`;
+  return `${nav()}${body}<footer class="nc-seo-footer"><p>Singapore delivery: SGD 5 flat rate; free for orders above SGD 150.</p>${contactDetailsHtml()}<p>© ${new Date().getFullYear()} NonChalant. All rights reserved.</p></footer>`;
 }
 
 const template = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
@@ -343,7 +360,7 @@ renderPage({
   route: '/about',
   title: 'About NonChalant | Streetwear in Singapore',
   metaDescription: 'Learn about NonChalant, our curated approach to streetwear in Singapore, our authenticity standards, and how to contact our team.',
-  body: `<main class="nc-seo-main"><section class="nc-seo-hero"><h1>Born from the streets. Curated for the few.</h1><p>NonChalant is a premium streetwear marketplace built for those who know. We connect you with sought-after drops, rare collabs, and timeless pieces without the noise or queues. Style on your own terms.</p><h2>Authenticity guaranteed</h2><p>Every item is verified and every brand is official. Our team checks each piece so you can shop with confidence.</p><h2>Curated selection</h2><p>We handpick each drop, collaboration, and restock, giving you a focused route through streetwear rather than an endless catalogue.</p><h2>Contact NonChalant</h2><p>Email <a href="mailto:support@nonchalantstore.com">support@nonchalantstore.com</a> or call +65 94898482.</p></section></main>`,
+  body: `<main class="nc-seo-main"><section class="nc-seo-hero"><h1>Born from the streets. Curated for the few.</h1><p>NonChalant is a premium streetwear marketplace built for those who know. We connect you with sought-after drops, rare collabs, and timeless pieces without the noise or queues. Style on your own terms.</p><h2>Authenticity guaranteed</h2><p>Every item is verified and every brand is official. Our team checks each piece so you can shop with confidence.</p><h2>Curated selection</h2><p>We handpick each drop, collaboration, and restock, giving you a focused route through streetwear rather than an endless catalogue.</p><h2>Contact NonChalant</h2>${contactDetailsHtml()}</section></main>`,
 });
 
 const staticPages = [

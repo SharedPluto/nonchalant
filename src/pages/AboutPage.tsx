@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Send, Check } from 'lucide-react';
 import { useInView } from '@/hooks/useInView';
 import MetaTags from '@/components/seo/MetaTags';
+import ContactDetails from '@/components/ContactDetails';
 
 export default function AboutPage() {
   const { ref: heroRef, isInView: heroInView } = useInView();
@@ -156,15 +157,7 @@ export default function AboutPage() {
             >
               {/* Contact Info */}
               <div>
-                <div className="space-y-3">
-                  <a
-                    href="mailto:support@nonchalantstore.com"
-                    className="block text-base hover:text-[var(--nc-purple)] transition-colors"
-                  >
-                    support@nonchalantstore.com
-                  </a>
-                  <p className="text-base">+65 94898482</p>
-                </div>
+                <ContactDetails />
 
                 {/* Social */}
                 <p className="text-xs uppercase tracking-wider text-[var(--nc-grey)] mt-8">Coming soon...</p>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
+import ContactDetails from '@/components/ContactDetails';
 
 export default function Footer() {
   const [email, setEmail] = useState('');
@@ -58,6 +59,13 @@ export default function Footer() {
                   </button>
                 </form>
               )}
+            </div>
+
+            <div className="mt-8">
+              <h4 className="text-[11px] uppercase tracking-[0.1em] text-[var(--nc-cream)] mb-4">
+                Contact
+              </h4>
+              <ContactDetails variant="dark" className="max-w-[280px]" />
             </div>
           </div>
 
