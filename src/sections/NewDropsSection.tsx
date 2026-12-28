@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { useShopifyProducts } from '@/hooks/useShopifyProduct';
 import { getShopifyImageUrl, getShopifySrcSet } from '@/lib/shopify/image';
+import { formatSGD } from '@/lib/formatPrice';
 
 export default function NewDropsSection() {
   const { products, loading } = useShopifyProducts(50);
@@ -123,7 +124,7 @@ export default function NewDropsSection() {
             New Arrivals
           </h2>
           <p className="text-[14px] text-[var(--nc-grey)] max-w-[400px] mx-auto">
-            New drops coming soon. Check back regularly for the latest.
+            New drops will appear here. Check back regularly for the latest.
           </p>
         </div>
       </section>
@@ -233,10 +234,10 @@ export default function NewDropsSection() {
                 {product.name}
               </p>
               <div className="flex items-center gap-2">
-                <span className="text-[12px] text-[var(--nc-text)]">${product.price}</span>
+                <span className="text-[12px] text-[var(--nc-text)]">{formatSGD(product.price)}</span>
                 {product.originalPrice && (
                   <span className="text-[11px] text-[var(--nc-grey)] line-through">
-                    ${product.originalPrice}
+                    {formatSGD(product.originalPrice)}
                   </span>
                 )}
               </div>

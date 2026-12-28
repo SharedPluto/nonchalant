@@ -66,7 +66,7 @@ export default function TermsPage() {
             <section>
               <h2 className="font-display text-lg uppercase tracking-[0.02em] mb-3">5. Shipping & Delivery</h2>
               <p className="text-[var(--nc-grey)]">
-                We deliver within Singapore only. Shipping is a $5 flat rate, and free on orders above $150.
+                We deliver within Singapore only. Shipping is S$5 flat rate. Orders above S$150 qualify for free shipping. Delivery takes 3–5 business days.
               </p>
             </section>
 

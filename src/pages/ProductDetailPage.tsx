@@ -10,6 +10,7 @@ import MetaTags from '@/components/seo/MetaTags';
 import { getShopifyImageUrl, getShopifySrcSet } from '@/lib/shopify/image';
 import { getShopifyClient } from '@/lib/shopify/client';
 import { mapShopifyProductToProduct } from '@/lib/shopify/mapper';
+import { formatSGD } from '@/lib/formatPrice';
 import type { Product } from '@/types';
 
 const client = getShopifyClient();
@@ -300,13 +301,12 @@ export default function ProductDetailPage() {
   const hasVariablePricing = new Set(sizeInfos.map(si => si.price)).size > 1;
   const selectedInfo = selectedSize ? sizeInfos.find(si => si.size === selectedSize) ?? null : null;
   const qtyMax = Math.min(5, selectedInfo?.qty && selectedInfo.qty > 0 ? selectedInfo.qty : 5);
-  const fmtPrice = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 
   return (
     <>
       <MetaTags
         title={`${product.name} | Buy in Singapore`}
-        description={`Shop ${product.name}: ${product.description} Available from ${product.brand} in Singapore, priced at SGD ${product.price.toFixed(2)}.`}
+        description={`Shop ${product.name}: ${product.description} Available from ${product.brand} in Singapore, priced at ${formatSGD(product.price)}.`}
         url={productUrl}
         image={productImage}
         type="product"
@@ -417,22 +417,22 @@ export default function ProductDetailPage() {
                 >
                   {selectedInfo
                     ? selectedInfo.inStock && selectedInfo.price != null
-                      ? fmtPrice(selectedInfo.price)
+                      ? formatSGD(selectedInfo.price)
                       : '—'
-                    : fmtPrice(lowestPrice)}
+                    : formatSGD(lowestPrice)}
                 </span>
                 {selectedInfo?.compareAt && (
                   <span className="text-lg text-[var(--nc-grey)] line-through tabular-nums">
-                    {fmtPrice(selectedInfo.compareAt)}
+                    {formatSGD(selectedInfo.compareAt)}
                   </span>
                 )}
                 {!selectedInfo && product.originalPrice && (
                   <>
                     <span className="text-lg text-[var(--nc-grey)] line-through tabular-nums">
-                      {fmtPrice(product.originalPrice)}
+                      {formatSGD(product.originalPrice)}
                     </span>
                     <span className="text-sm text-[var(--nc-red)]">
-                      Save {fmtPrice(product.originalPrice - product.price)}
+                      Save {formatSGD(product.originalPrice - product.price)}
                     </span>
                   </>
                 )}
@@ -452,12 +452,12 @@ export default function ProductDetailPage() {
                 <div className="py-3 px-4 border-r border-[var(--nc-border)]">
                   <div className="text-[10px] uppercase tracking-[0.1em] text-[var(--nc-grey)]">Lowest</div>
                   <div className="text-base font-semibold mt-1 tabular-nums">
-                    <span className="bg-[var(--nc-lime)] text-[var(--nc-black)] px-1.5">{fmtPrice(lowestPrice)}</span>
+                    <span className="bg-[var(--nc-lime)] text-[var(--nc-black)] px-1.5">{formatSGD(lowestPrice)}</span>
                   </div>
                 </div>
                 <div className="py-3 px-4 border-r border-[var(--nc-border)]">
                   <div className="text-[10px] uppercase tracking-[0.1em] text-[var(--nc-grey)]">Highest</div>
-                  <div className="text-base font-semibold mt-1 tabular-nums">{fmtPrice(highestPrice)}</div>
+                  <div className="text-base font-semibold mt-1 tabular-nums">{formatSGD(highestPrice)}</div>
                 </div>
                 <div className="py-3 px-4">
                   <div className="text-[10px] uppercase tracking-[0.1em] text-[var(--nc-grey)]">Sizes Live</div>
@@ -535,7 +535,7 @@ export default function ProductDetailPage() {
                               : 'text-[var(--nc-grey)]'
                           } ${!si.inStock && !isSelected ? 'line-through' : ''}`}
                         >
-                          {si.price != null ? fmtPrice(si.price) : '—'}
+                          {si.price != null ? formatSGD(si.price) : '—'}
                         </span>
                       </button>
                     );
@@ -623,7 +623,7 @@ export default function ProductDetailPage() {
                     ) : added ? (
                       'ADDED ✓'
                     ) : selectedInfo?.price != null ? (
-                      `ADD TO BAG — ${fmtPrice(selectedInfo.price)} · US ${selectedSize}`
+                      `ADD TO BAG — ${formatSGD(selectedInfo.price)} · US ${selectedSize}`
                     ) : (
                       'ADD TO BAG'
                     )}
@@ -635,7 +635,7 @@ export default function ProductDetailPage() {
               <div className="mt-8 space-y-0">
                 {[
                   { id: 'desc', title: 'Description', content: product.description },
-                  { id: 'shipping', title: 'Shipping & Returns', content: 'We deliver within Singapore only. Shipping is a $5 flat rate, and free on orders above $150. Returns accepted within 30 days of delivery. Items must be unworn with original tags attached.' },
+                  { id: 'shipping', title: 'Shipping & Returns', content: 'We deliver within Singapore only. Shipping is S$5 flat rate. Orders above S$150 qualify for free shipping. Delivery takes 3–5 business days. Returns accepted within 30 days of delivery. Items must be unworn with original tags attached.' },
                   { id: 'details', title: 'Details', content: `SKU: ${product.sku}\nMaterial: Premium quality materials\nCare: Follow label instructions\nCountry of origin: Imported` },
                 ].map((section) => (
                   <div key={section.id} className="border-t border-[var(--nc-border)]">

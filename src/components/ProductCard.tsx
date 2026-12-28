@@ -4,6 +4,7 @@ import { Eye, Bell } from 'lucide-react';
 import { useWaitlistStore } from '@/stores/waitlistStore';
 import type { Product } from '@/types';
 import { getShopifyImageUrl, getShopifySrcSet } from '@/lib/shopify/image';
+import { formatSGD } from '@/lib/formatPrice';
 
 interface ProductCardProps {
   product: Product;
@@ -142,11 +143,11 @@ export default function ProductCard({ product, index = 0, onQuickView }: Product
             </p>
             <div className="flex items-center gap-1.5">
               <span className="text-[11px] text-[var(--nc-text)]">
-                ${product.price}
+                {formatSGD(product.price)}
               </span>
               {product.originalPrice && (
                 <span className="text-[10px] text-[var(--nc-grey)] line-through">
-                  ${product.originalPrice}
+                  {formatSGD(product.originalPrice)}
                 </span>
               )}
             </div>

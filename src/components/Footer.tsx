@@ -139,14 +139,6 @@ export default function Footer() {
               ))}
             </ul>
 
-            {/* Social */}
-            <div className="mt-8">
-              <h4 className="text-[11px] uppercase tracking-[0.1em] text-[var(--nc-cream)] mb-4">
-                Connect
-              </h4>
-              <p className="text-sm text-[var(--nc-grey)]">Coming soon...</p>
-            </div>
-
             {/* Payment icons */}
             <div className="mt-8">
               <div className="flex items-center gap-2">
@@ -159,6 +151,7 @@ export default function Footer() {
                   </div>
                 ))}
               </div>
+              <p className="mt-3 text-[11px] text-[var(--nc-grey)]">All prices in SGD</p>
             </div>
           </div>
         </div>

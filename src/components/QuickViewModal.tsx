@@ -5,6 +5,7 @@ import { useShopifyCartStore } from '@/stores/shopifyCartStore';
 import { useWaitlistStore } from '@/stores/waitlistStore';
 import { getShopifyClient } from '@/lib/shopify/client';
 import { mapShopifyProductToProduct, getVariantIdForSize } from '@/lib/shopify/mapper';
+import { formatSGD } from '@/lib/formatPrice';
 import type { Product } from '@/types';
 
 interface QuickViewModalProps {
@@ -279,11 +280,11 @@ export default function QuickViewModal({ productHandle, onClose }: QuickViewModa
               {/* Price */}
               <div className="flex items-center gap-3 mb-6">
                 <span className="text-lg text-[var(--nc-text)]">
-                  ${product.price}
+                  {formatSGD(product.price)}
                 </span>
                 {product.originalPrice && (
                   <span className="text-sm text-[var(--nc-grey)] line-through">
-                    ${product.originalPrice}
+                    {formatSGD(product.originalPrice)}
                   </span>
                 )}
               </div>

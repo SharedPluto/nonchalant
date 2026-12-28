@@ -10,7 +10,7 @@ const faqs = [
   },
   {
     q: 'Where do you deliver and how much does shipping cost?',
-    a: 'We deliver within Singapore only. Shipping is a $5 flat rate, and free on orders above $150.',
+    a: 'We deliver within Singapore only. Shipping is S$5 flat rate. Orders above S$150 qualify for free shipping. Delivery takes 3–5 business days.',
   },
   {
     q: 'What is your return policy?',

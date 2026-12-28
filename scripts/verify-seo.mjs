@@ -85,7 +85,14 @@ function inspectHtml(route, status, html) {
   assert(organization?.address?.streetAddress === CONTACT.streetAddress, `${route}: Organization street address mismatch`);
   assert(organization?.address?.postalCode === CONTACT.postalCode, `${route}: Organization postal code mismatch`);
   assert(!/\bUSD\b/.test(html), `${route}: USD reference remains`);
+  assert(html.includes('S$5 flat rate'), `${route}: S$5 shipping copy missing`);
+  assert(html.includes('Orders above S$150 qualify for free shipping.'), `${route}: free-shipping threshold copy missing`);
+  assert(html.includes('Delivery takes 3–5 business days.'), `${route}: delivery timeframe missing`);
+  assert(html.includes('All prices in SGD'), `${route}: SGD footer note missing`);
+  assert(!/coming soon/i.test(html), `${route}: Coming soon placeholder remains`);
+  if (route === '/about') assert(html.includes('ONLINE ONLY'), '/about: ONLINE ONLY block missing');
   if (route.startsWith('/product/')) {
+    assert(/<strong>S\$\d/.test(html), `${route}: visible S$ product price missing`);
     const product = schemas.find(schema => schema['@type'] === 'Product');
     assert(Boolean(product), `${route}: Product schema missing`);
     assert(product?.offers?.priceCurrency === 'SGD', `${route}: Product currency is not SGD`);

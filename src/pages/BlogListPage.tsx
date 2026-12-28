@@ -31,7 +31,7 @@ export default function BlogListPage() {
             </div>
           ) : (
             <p className="text-sm text-[var(--nc-grey)] py-20 text-center">
-              New Journal stories are coming soon.
+              New Journal stories will appear here.
             </p>
           )}
         </div>

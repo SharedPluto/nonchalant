@@ -8,7 +8,7 @@ export default function ShippingPage() {
     <>
       <MetaTags
         title="Shipping & Delivery"
-        description="NonChalant delivers within Singapore only. Shipping is a $5 flat rate, and free on orders above $150."
+        description="NonChalant delivers within Singapore only. Shipping is S$5 flat rate. Orders above S$150 qualify for free shipping. Delivery takes 3–5 business days."
         url="https://nonchalantstore.com/shipping"
       />
       <main className="min-h-screen bg-[var(--nc-bg)] pt-[100px]">
@@ -32,9 +32,12 @@ export default function ShippingPage() {
             </div>
             <div>
               <h2 className="font-display text-lg uppercase tracking-[0.02em] mb-1">Singapore Delivery</h2>
-              <p className="text-xs text-[var(--nc-purple)] uppercase tracking-wider mb-2">$5 flat rate</p>
+              <p className="text-xs text-[var(--nc-purple)] uppercase tracking-wider mb-2">S$5 flat rate</p>
               <p className="text-sm text-[var(--nc-grey)] leading-relaxed">
-                Free shipping on orders above $150.
+                Orders above S$150 qualify for free shipping.
+              </p>
+              <p className="text-sm text-[var(--nc-grey)] leading-relaxed mt-2">
+                Delivery takes 3–5 business days.
               </p>
             </div>
           </section>

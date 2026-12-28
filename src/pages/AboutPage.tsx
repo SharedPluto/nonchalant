@@ -159,8 +159,12 @@ export default function AboutPage() {
               <div>
                 <ContactDetails />
 
-                {/* Social */}
-                <p className="text-xs uppercase tracking-wider text-[var(--nc-grey)] mt-8">Coming soon...</p>
+                <div className="mt-8">
+                  <h3 className="text-xs uppercase tracking-wider text-[var(--nc-text)]">ONLINE ONLY</h3>
+                  <p className="mt-3 text-sm text-[var(--nc-grey)] leading-relaxed">
+                    NonChalant is an online store based in Singapore. Orders ship island-wide with tracking, delivery in 3–5 business days.
+                  </p>
+                </div>
               </div>
 
               {/* Contact Form */}

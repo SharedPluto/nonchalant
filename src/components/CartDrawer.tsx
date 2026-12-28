@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { X, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { useShopifyCartStore } from '@/stores/shopifyCartStore';
+import { formatSGD } from '@/lib/formatPrice';
 
 function getCheckoutUrlWithReturn(checkoutUrl: string | null): string {
   if (!checkoutUrl) return '#';
@@ -114,7 +115,7 @@ export default function CartDrawer() {
                     >
                       <X size={14} />
                     </button>
-                    <p className="text-sm font-medium">${(item.price ?? item.product.price) * item.quantity}</p>
+                    <p className="text-sm font-medium">{formatSGD((item.price ?? item.product.price) * item.quantity)}</p>
                   </div>
                 </div>
               ))}
@@ -124,16 +125,16 @@ export default function CartDrawer() {
             <div className="flex-shrink-0 p-6 bg-[var(--nc-bg)] border-t border-[var(--nc-border)]">
               <div className="flex justify-between mb-2">
                 <span className="text-sm">Subtotal</span>
-                <span className="text-sm font-medium">${cartSubtotal}</span>
+                <span className="text-sm font-medium">{formatSGD(cartSubtotal)}</span>
               </div>
               <div className="flex justify-between mb-2">
                 <span className="text-sm">Shipping to Singapore</span>
-                <span className="text-sm font-medium">{qualifiesForFreeShipping ? 'Free' : '$5 flat rate'}</span>
+                <span className="text-sm font-medium">{qualifiesForFreeShipping ? 'Free' : 'S$5 flat rate'}</span>
               </div>
               <p className="text-[11px] text-[var(--nc-grey)] mb-4">
-                Singapore delivery only. {qualifiesForFreeShipping
+                Singapore delivery only. Delivery takes 3–5 business days. {qualifiesForFreeShipping
                   ? 'Your order qualifies for free shipping.'
-                  : 'Free shipping on orders above $150.'}
+                  : 'Orders above S$150 qualify for free shipping.'}
               </p>
               {checkoutUrl ? (
                 <a
