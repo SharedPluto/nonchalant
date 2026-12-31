@@ -1,7 +1,7 @@
 export const BUSINESS_CONTACT = {
   name: 'NonChalant',
-  displayAddress: '1003 Bukit Merah Central #09-07, Singapore 159836',
-  streetAddress: '1003 Bukit Merah Central #09-07',
+  displayAddress: '1003 Bukit Merah Central #07-11, Singapore 159836',
+  streetAddress: '1003 Bukit Merah Central #07-11',
   addressLocality: 'Singapore',
   postalCode: '159836',
   addressCountry: 'SG',
