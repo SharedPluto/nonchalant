@@ -11,8 +11,8 @@ const internalLinks = new Set(['/']);
 const titleOwners = new Map();
 const descriptionOwners = new Map();
 const CONTACT = {
-  address: '1003 Bukit Merah Central #09-07, Singapore 159836',
-  streetAddress: '1003 Bukit Merah Central #09-07',
+  address: '1003 Bukit Merah Central #07-11, Singapore 159836',
+  streetAddress: '1003 Bukit Merah Central #07-11',
   postalCode: '159836',
   email: 'support@nonchalantstore.com',
   phone: '+65 9489 8482',
